@@ -1,5 +1,5 @@
 {
-  "key": "openrouter/meta-llama/llama-3.1-8b-instruct|openrouter/google/gemini-3.5-flash|3|8",
+  "key": "openrouter/meta-llama/llama-3.1-8b-instruct|openrouter/google/gemini-3.5-flash|3|8|openrouter/anthropic/claude-sonnet-5.5",
   "generator": "openrouter/meta-llama/llama-3.1-8b-instruct",
   "verifier": "openrouter/google/gemini-3.5-flash",
   "big_model": "openrouter/anthropic/claude-sonnet-5.5",
@@ -15,11 +15,17 @@
         "total": 10,
         "solved": true
       },
+      "escalated": {
+        "passed": 10,
+        "total": 10,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 6.2,
+      "seconds": 7.6,
       "big": {
         "passed": 10,
         "total": 10,
@@ -37,11 +43,17 @@
         "total": 7,
         "solved": true
       },
+      "escalated": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
-      "rounds": 0,
-      "dropped_tests": 0,
-      "seconds": 11.0,
+      "rounds": 1,
+      "dropped_tests": 1,
+      "seconds": 12.9,
       "big": {
         "passed": 7,
         "total": 7,
@@ -59,11 +71,17 @@
         "total": 8,
         "solved": true
       },
+      "escalated": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 1,
       "dropped_tests": 0,
-      "seconds": 15.0,
+      "seconds": 11.2,
       "big": {
         "passed": 8,
         "total": 8,
@@ -77,15 +95,21 @@
         "solved": false
       },
       "crosscheck": {
-        "passed": 8,
+        "passed": 7,
         "total": 8,
-        "solved": true
+        "solved": false
       },
+      "escalated": {
+        "passed": 7,
+        "total": 8,
+        "solved": false
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
-      "rounds": 1,
+      "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 13.9,
+      "seconds": 8.4,
       "big": {
         "passed": 8,
         "total": 8,
@@ -103,11 +127,17 @@
         "total": 8,
         "solved": true
       },
+      "escalated": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 6.1,
+      "seconds": 6.9,
       "big": {
         "passed": 8,
         "total": 8,
@@ -125,11 +155,17 @@
         "total": 7,
         "solved": true
       },
+      "escalated": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 8.7,
+      "seconds": 10.3,
       "big": {
         "passed": 7,
         "total": 7,
@@ -147,11 +183,17 @@
         "total": 8,
         "solved": true
       },
+      "escalated": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 7.6,
+      "seconds": 7.8,
       "big": {
         "passed": 8,
         "total": 8,
@@ -169,11 +211,17 @@
         "total": 8,
         "solved": true
       },
+      "escalated": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 7.8,
+      "seconds": 9.8,
       "big": {
         "passed": 8,
         "total": 8,
@@ -191,11 +239,17 @@
         "total": 7,
         "solved": true
       },
+      "escalated": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 6.9,
+      "seconds": 8.8,
       "big": {
         "passed": 7,
         "total": 7,
@@ -213,11 +267,17 @@
         "total": 7,
         "solved": true
       },
+      "escalated": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 7.5,
+      "seconds": 8.6,
       "big": {
         "passed": 7,
         "total": 7,
@@ -235,11 +295,17 @@
         "total": 7,
         "solved": true
       },
+      "escalated": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "used_big": true,
       "verified": true,
       "trust": 100,
-      "rounds": 1,
+      "rounds": 4,
       "dropped_tests": 0,
-      "seconds": 13.3,
+      "seconds": 35.8,
       "big": {
         "passed": 7,
         "total": 7,
@@ -257,11 +323,17 @@
         "total": 7,
         "solved": true
       },
+      "escalated": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 9.8,
+      "seconds": 8.2,
       "big": {
         "passed": 7,
         "total": 7,
@@ -279,11 +351,17 @@
         "total": 7,
         "solved": true
       },
+      "escalated": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
-      "rounds": 3,
+      "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 51.4,
+      "seconds": 10.7,
       "big": {
         "passed": 7,
         "total": 7,
@@ -301,11 +379,17 @@
         "total": 7,
         "solved": true
       },
+      "escalated": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 7.8,
+      "seconds": 8.9,
       "big": {
         "passed": 7,
         "total": 7,
@@ -323,11 +407,17 @@
         "total": 7,
         "solved": true
       },
+      "escalated": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
-      "rounds": 1,
-      "dropped_tests": 1,
-      "seconds": 19.3,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 7.9,
       "big": {
         "passed": 7,
         "total": 7,
@@ -345,11 +435,17 @@
         "total": 11,
         "solved": true
       },
+      "escalated": {
+        "passed": 11,
+        "total": 11,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 8.5,
+      "seconds": 9.5,
       "big": {
         "passed": 11,
         "total": 11,
@@ -367,11 +463,17 @@
         "total": 7,
         "solved": true
       },
-      "verified": false,
-      "trust": 50,
-      "rounds": 3,
+      "escalated": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "used_big": true,
+      "verified": true,
+      "trust": 100,
+      "rounds": 4,
       "dropped_tests": 0,
-      "seconds": 30.6,
+      "seconds": 22.5,
       "big": {
         "passed": 7,
         "total": 7,
@@ -389,11 +491,17 @@
         "total": 6,
         "solved": true
       },
+      "escalated": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
       "dropped_tests": 0,
-      "seconds": 9.2,
+      "seconds": 7.5,
       "big": {
         "passed": 6,
         "total": 6,
@@ -402,20 +510,26 @@
     },
     "parse_duration": {
       "alone": {
-        "passed": 7,
+        "passed": 4,
         "total": 9,
         "solved": false
       },
       "crosscheck": {
-        "passed": 7,
+        "passed": 4,
         "total": 9,
         "solved": false
       },
-      "verified": false,
-      "trust": 30,
-      "rounds": 3,
+      "escalated": {
+        "passed": 9,
+        "total": 9,
+        "solved": true
+      },
+      "used_big": true,
+      "verified": true,
+      "trust": 100,
+      "rounds": 4,
       "dropped_tests": 0,
-      "seconds": 64.3,
+      "seconds": 43.5,
       "big": {
         "passed": 9,
         "total": 9,
@@ -433,11 +547,17 @@
         "total": 7,
         "solved": true
       },
+      "escalated": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 1,
       "dropped_tests": 0,
-      "seconds": 10.3,
+      "seconds": 11.1,
       "big": {
         "passed": 7,
         "total": 7,
@@ -455,11 +575,17 @@
         "total": 8,
         "solved": false
       },
-      "verified": false,
-      "trust": 50,
-      "rounds": 3,
+      "escalated": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "used_big": true,
+      "verified": true,
+      "trust": 100,
+      "rounds": 4,
       "dropped_tests": 0,
-      "seconds": 24.6,
+      "seconds": 27.2,
       "big": {
         "passed": 8,
         "total": 8,
@@ -477,6 +603,12 @@
         "total": 6,
         "solved": true
       },
+      "escalated": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 0,
@@ -490,20 +622,26 @@
     },
     "format_thousands": {
       "alone": {
-        "passed": 5,
+        "passed": 4,
         "total": 7,
         "solved": false
       },
       "crosscheck": {
-        "passed": 7,
+        "passed": 6,
         "total": 7,
-        "solved": true
+        "solved": false
       },
+      "escalated": {
+        "passed": 6,
+        "total": 7,
+        "solved": false
+      },
+      "used_big": false,
       "verified": true,
       "trust": 100,
       "rounds": 1,
       "dropped_tests": 0,
-      "seconds": 11.0,
+      "seconds": 11.4,
       "big": {
         "passed": 7,
         "total": 7,
@@ -512,170 +650,42 @@
     },
     "normalize_path": {
       "alone": {
-        "passed": 7,
+        "passed": 5,
         "total": 7,
-        "solved": true
+        "solved": false
       },
       "crosscheck": {
-        "passed": 7,
+        "passed": 5,
         "total": 7,
-        "solved": true
+        "solved": false
       },
-      "verified": true,
-      "trust": 100,
-      "rounds": 0,
-      "dropped_tests": 0,
-      "seconds": 9.2,
-      "big": {
-        "passed": 7,
+      "escalated": {
+        "passed": 5,
         "total": 7,
-        "solved": true
-      }
-    },
-    "luhn_valid": {
-      "alone": {
-        "passed": 9,
-        "total": 9,
-        "solved": true
+        "solved": false
       },
-      "crosscheck": {
-        "passed": 9,
-        "total": 9,
-        "solved": true
-      },
-      "verified": true,
-      "trust": 100,
-      "rounds": 0,
+      "used_big": true,
+      "verified": false,
+      "trust": 30,
+      "rounds": 1,
       "dropped_tests": 0,
-      "seconds": 9.6,
-      "big": {
-        "passed": 9,
-        "total": 9,
-        "solved": true
-      }
-    },
-    "pascal_row": {
-      "alone": {
-        "passed": 6,
-        "total": 6,
-        "solved": true
-      },
-      "crosscheck": {
-        "passed": 6,
-        "total": 6,
-        "solved": true
-      },
-      "verified": true,
-      "trust": 100,
-      "rounds": 0,
-      "dropped_tests": 0,
-      "seconds": 9.1,
-      "big": {
-        "passed": 6,
-        "total": 6,
-        "solved": true
-      }
-    },
-    "snake_to_camel": {
-      "alone": {
-        "passed": 7,
-        "total": 7,
-        "solved": true
-      },
-      "crosscheck": {
-        "passed": 7,
-        "total": 7,
-        "solved": true
-      },
-      "verified": true,
-      "trust": 100,
-      "rounds": 0,
-      "dropped_tests": 0,
-      "seconds": 7.1,
-      "big": {
-        "passed": 7,
-        "total": 7,
-        "solved": true
-      }
-    },
-    "max_subarray": {
-      "alone": {
-        "passed": 6,
-        "total": 6,
-        "solved": true
-      },
-      "crosscheck": {
-        "passed": 6,
-        "total": 6,
-        "solved": true
-      },
-      "verified": true,
-      "trust": 100,
-      "rounds": 0,
-      "dropped_tests": 0,
-      "seconds": 8.8,
-      "big": {
-        "passed": 6,
-        "total": 6,
-        "solved": true
-      }
-    },
-    "title_case": {
-      "alone": {
-        "passed": 6,
-        "total": 6,
-        "solved": true
-      },
-      "crosscheck": {
-        "passed": 6,
-        "total": 6,
-        "solved": true
-      },
-      "verified": true,
-      "trust": 100,
-      "rounds": 0,
-      "dropped_tests": 0,
-      "seconds": 10.7,
-      "big": {
-        "passed": 6,
-        "total": 6,
-        "solved": true
-      }
-    },
-    "binary_insert_index": {
-      "alone": {
-        "passed": 8,
-        "total": 8,
-        "solved": true
-      },
-      "crosscheck": {
-        "passed": 8,
-        "total": 8,
-        "solved": true
-      },
-      "verified": true,
-      "trust": 100,
-      "rounds": 0,
-      "dropped_tests": 0,
-      "seconds": 6.7,
-      "big": {
-        "passed": 8,
-        "total": 8,
-        "solved": true
-      }
+      "seconds": 82.5
     }
   },
   "summary": {
-    "problems": 30,
+    "problems": 24,
     "generator": "openrouter/meta-llama/llama-3.1-8b-instruct",
     "verifier": "openrouter/google/gemini-3.5-flash",
     "big_model": "openrouter/anthropic/claude-sonnet-5.5",
-    "pass_rate_alone": 80.0,
-    "pass_rate_crosscheck": 93.3,
+    "pass_rate_alone": 70.8,
+    "pass_rate_crosscheck": 79.2,
     "pass_rate_big": 100.0,
-    "fixed_by_crosscheck": 4,
+    "fixed_by_crosscheck": 2,
     "broken_by_crosscheck": 0,
-    "verified_stamps": 27,
-    "verified_stamp_precision": 100.0
+    "verified_stamps": 23,
+    "verified_stamp_precision": 91.3,
+    "wrong_code_flagged": 33.3,
+    "pass_rate_escalated": 87.5,
+    "escalation_rate": 20.8
   }
 }

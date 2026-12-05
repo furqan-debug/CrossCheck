@@ -4,5 +4,6 @@ __pycache__/
 runs/
 *.egg-info/
 *.log
-benchmark/results_hard/
 *.pdf
+
+demo/frames/

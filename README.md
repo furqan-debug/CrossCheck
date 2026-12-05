@@ -22,6 +22,20 @@ model only on the tasks that need it.
 
 ## Results
 <!-- RESULTS -->
+Writer: Llama 3.1 8B (Meta) · Tester: Gemini 3.5 Flash (Google) · escalation / big model: Claude Sonnet 5.5 (Anthropic).
+Scored on **hidden tests** no agent ever saw.
+
+| Problem set | Llama alone | + CrossCheck | + escalation | Claude alone | Big model used on |
+|---|---|---|---|---|---|
+| Hard (16 problems) | 31.2% | 50.0% | **87.5%** | 100% | 37.5% of tasks |
+| Standard (24 of 30 run*) | 70.8% | 79.2% | **87.5%** | 100% | 20.8% of tasks |
+
+CrossCheck never broke a passing draft (0 regressions in both sets).
+\* the standard run stopped at 24 problems when the API key hit its usage limit.
+
+![Hard benchmark](benchmark/results_hard/benchmark.png)
+
+**Demo video:** [demo/crosscheck_demo.mp4](demo/crosscheck_demo.mp4) (3 min, captions).
 
 ## Why
 | | Coding agents (OpenCode, Claude Code, Cursor) | CrossCheck |
