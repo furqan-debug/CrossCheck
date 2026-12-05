@@ -1,0 +1,681 @@
+{
+  "key": "openrouter/meta-llama/llama-3.1-8b-instruct|openrouter/google/gemini-3.5-flash|3|8",
+  "generator": "openrouter/meta-llama/llama-3.1-8b-instruct",
+  "verifier": "openrouter/google/gemini-3.5-flash",
+  "big_model": "openrouter/anthropic/claude-sonnet-5.5",
+  "problems": {
+    "is_prime": {
+      "alone": {
+        "passed": 10,
+        "total": 10,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 10,
+        "total": 10,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 6.2,
+      "big": {
+        "passed": 10,
+        "total": 10,
+        "solved": true
+      }
+    },
+    "second_largest": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 11.0,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "rle_encode": {
+      "alone": {
+        "passed": 2,
+        "total": 8,
+        "solved": false
+      },
+      "crosscheck": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 1,
+      "dropped_tests": 0,
+      "seconds": 15.0,
+      "big": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      }
+    },
+    "merge_intervals": {
+      "alone": {
+        "passed": 7,
+        "total": 8,
+        "solved": false
+      },
+      "crosscheck": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 1,
+      "dropped_tests": 0,
+      "seconds": 13.9,
+      "big": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      }
+    },
+    "to_roman": {
+      "alone": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 6.1,
+      "big": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      }
+    },
+    "from_roman": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 8.7,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "is_balanced": {
+      "alone": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 7.6,
+      "big": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      }
+    },
+    "rotate_list": {
+      "alone": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 7.8,
+      "big": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      }
+    },
+    "median": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 6.9,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "flatten": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 7.5,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "word_count": {
+      "alone": {
+        "passed": 6,
+        "total": 7,
+        "solved": false
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 1,
+      "dropped_tests": 0,
+      "seconds": 13.3,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "chunk": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 9.8,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "is_leap_year": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 3,
+      "dropped_tests": 0,
+      "seconds": 51.4,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "compress_ranges": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 7.8,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "caesar": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 1,
+      "dropped_tests": 1,
+      "seconds": 19.3,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "valid_ipv4": {
+      "alone": {
+        "passed": 11,
+        "total": 11,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 11,
+        "total": 11,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 8.5,
+      "big": {
+        "passed": 11,
+        "total": 11,
+        "solved": true
+      }
+    },
+    "spiral_order": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": false,
+      "trust": 50,
+      "rounds": 3,
+      "dropped_tests": 0,
+      "seconds": 30.6,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "digital_root": {
+      "alone": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 9.2,
+      "big": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      }
+    },
+    "parse_duration": {
+      "alone": {
+        "passed": 7,
+        "total": 9,
+        "solved": false
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 9,
+        "solved": false
+      },
+      "verified": false,
+      "trust": 30,
+      "rounds": 3,
+      "dropped_tests": 0,
+      "seconds": 64.3,
+      "big": {
+        "passed": 9,
+        "total": 9,
+        "solved": true
+      }
+    },
+    "longest_common_prefix": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 1,
+      "dropped_tests": 0,
+      "seconds": 10.3,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "count_islands": {
+      "alone": {
+        "passed": 6,
+        "total": 8,
+        "solved": false
+      },
+      "crosscheck": {
+        "passed": 6,
+        "total": 8,
+        "solved": false
+      },
+      "verified": false,
+      "trust": 50,
+      "rounds": 3,
+      "dropped_tests": 0,
+      "seconds": 24.6,
+      "big": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      }
+    },
+    "moving_average": {
+      "alone": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 9.0,
+      "big": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      }
+    },
+    "format_thousands": {
+      "alone": {
+        "passed": 5,
+        "total": 7,
+        "solved": false
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 1,
+      "dropped_tests": 0,
+      "seconds": 11.0,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "normalize_path": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 9.2,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "luhn_valid": {
+      "alone": {
+        "passed": 9,
+        "total": 9,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 9,
+        "total": 9,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 9.6,
+      "big": {
+        "passed": 9,
+        "total": 9,
+        "solved": true
+      }
+    },
+    "pascal_row": {
+      "alone": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 9.1,
+      "big": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      }
+    },
+    "snake_to_camel": {
+      "alone": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 7.1,
+      "big": {
+        "passed": 7,
+        "total": 7,
+        "solved": true
+      }
+    },
+    "max_subarray": {
+      "alone": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 8.8,
+      "big": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      }
+    },
+    "title_case": {
+      "alone": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 10.7,
+      "big": {
+        "passed": 6,
+        "total": 6,
+        "solved": true
+      }
+    },
+    "binary_insert_index": {
+      "alone": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "crosscheck": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      },
+      "verified": true,
+      "trust": 100,
+      "rounds": 0,
+      "dropped_tests": 0,
+      "seconds": 6.7,
+      "big": {
+        "passed": 8,
+        "total": 8,
+        "solved": true
+      }
+    }
+  },
+  "summary": {
+    "problems": 30,
+    "generator": "openrouter/meta-llama/llama-3.1-8b-instruct",
+    "verifier": "openrouter/google/gemini-3.5-flash",
+    "big_model": "openrouter/anthropic/claude-sonnet-5.5",
+    "pass_rate_alone": 80.0,
+    "pass_rate_crosscheck": 93.3,
+    "pass_rate_big": 100.0,
+    "fixed_by_crosscheck": 4,
+    "broken_by_crosscheck": 0,
+    "verified_stamps": 27,
+    "verified_stamp_precision": 100.0
+  }
+}

@@ -1,0 +1,28 @@
+# CrossCheck settings. Swap any model with one line - no code changes.
+#
+# Model names:  openrouter/<vendor>/<model>   every vendor with one OPENROUTER_API_KEY
+#               ollama/<model>                local, free, offline (run `ollama list`)
+#               gemini/<model>  openai/<model>  anthropic/<model>   direct vendor keys
+#
+# Best results: the verifier comes from a DIFFERENT vendor than the generator.
+
+[models]
+generator = "openrouter/meta-llama/llama-3.1-8b-instruct"   # small, cheap model (the one we make trustworthy)
+verifier  = "openrouter/google/gemini-3.5-flash"            # different vendor, writes the tests
+big_model = "openrouter/anthropic/claude-sonnet-5.5"        # benchmark comparison only
+
+# Escalation: if the cheap generator can't get its code verified, hand the failing
+# tests to a stronger model. You pay for the big model only on the hard tasks.
+# Leave empty to disable.
+escalate_to     = "openrouter/anthropic/claude-sonnet-5.5"
+escalate_rounds = 1
+
+[loop]
+max_rounds  = 3      # repair attempts after the first try
+num_tests   = 8      # adversarial tests the verifier should write
+temperature = 0.2
+
+[sandbox]
+sandbox   = "auto"   # auto = docker if installed, else a time-limited subprocess
+timeout   = 20       # seconds per test run
+memory_mb = 256      # docker only

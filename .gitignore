@@ -1,0 +1,8 @@
+.venv/
+.env
+__pycache__/
+runs/
+*.egg-info/
+*.log
+benchmark/results_hard/
+*.pdf

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrossCheck</title>
+<style>
+:root{
+  --bg:#0a0c11; --panel:#11141b; --panel2:#161a23; --line:#232937; --line2:#2d3446;
+  --ink:#e8eaf0; --ink2:#9aa3b5; --ink3:#6b7385;
+  --blue:#338ced; --blue2:#1f6fd1; --green:#22c55e; --red:#ef4444; --amber:#f5a524; --violet:#9887ef;
+  --mono:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+code,pre,textarea{font-family:var(--mono)}
+a{color:var(--blue)}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:20px;padding:14px 28px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#0f131b,#0a0c11);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:18px;margin:0;letter-spacing:-.2px}
+.brand small{color:var(--ink3);display:block;font-size:12px;margin-top:-2px}
+.models{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line2);
+  border-radius:999px;background:var(--panel);font-size:12px;color:var(--ink2);white-space:nowrap}
+.chip b{color:var(--ink);font-weight:600}
+.chip .dot{width:7px;height:7px;border-radius:50%}
+.arrow{color:var(--ink3)}
+nav{display:flex;gap:4px;padding:0 28px;border-bottom:1px solid var(--line);background:#0c0f15}
+nav button{background:none;border:0;padding:12px 14px;color:var(--ink2);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--blue)}
+.tab{display:none;padding:22px 28px 60px}
+.tab.on{display:block}
+
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.panel h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);font-weight:600}
+.pad{padding:16px}
+.side{position:sticky;top:120px}
+.tasklist{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:300px;overflow:auto}
+.task{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:9px 11px;text-align:left}
+.task:hover{border-color:var(--line2)}
+.task.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.task b{display:block;font-weight:600;font-size:13px}
+.task span{color:var(--ink3);font-size:11.5px;font-family:var(--mono)}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px;margin-top:14px}
+.seg button{flex:1;border:0;background:none;padding:7px;border-radius:6px;color:var(--ink2);font-size:12.5px}
+.seg button.on{background:var(--line2);color:var(--ink)}
+textarea{width:100%;background:#0b0e14;border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  padding:10px;font-size:12px;line-height:1.45;resize:vertical}
+select,input[type=text]{width:100%;background:#0b0e14;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font:inherit;font-size:12.5px}
+label.l{display:block;color:var(--ink3);font-size:11.5px;margin:12px 0 5px}
+details{margin-top:12px}
+details summary{cursor:pointer;color:var(--ink2);font-size:12.5px}
+.run{width:100%;margin-top:16px;padding:12px;border:0;border-radius:10px;font-weight:600;font-size:14.5px;
+  background:linear-gradient(180deg,#3c95f5,#1f6fd1);color:#fff;box-shadow:0 6px 20px -8px #338cedaa}
+.run:disabled{opacity:.55;cursor:wait}
+.hint{color:var(--ink3);font-size:12px;margin-top:8px}
+
+/* ---------- pipeline ---------- */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:22px 18px 16px;position:relative}
+.node{position:relative;text-align:center;padding:0 6px}
+.node .ic{width:54px;height:54px;margin:0 auto;border-radius:16px;display:grid;place-items:center;
+  background:var(--panel2);border:1px solid var(--line2);color:var(--ink3);transition:.3s;position:relative;z-index:2}
+.node .ic svg{width:24px;height:24px}
+.node .t{margin-top:9px;font-weight:600;font-size:13px}
+.node .s{color:var(--ink3);font-size:11.5px;min-height:34px;margin-top:2px}
+.node:not(:last-child)::after{content:"";position:absolute;top:27px;left:calc(50% + 34px);right:calc(-50% + 34px);
+  height:2px;background:var(--line2);z-index:1}
+.node.flow:not(:last-child)::after{background:linear-gradient(90deg,var(--blue) 0,var(--blue) 40%,var(--line2) 40%);
+  background-size:200% 100%;animation:flow 1.1s linear infinite}
+@keyframes flow{from{background-position:100% 0}to{background-position:-100% 0}}
+.node.active .ic{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 6px #338ced22,0 0 24px #338ced55;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #338ced11,0 0 30px #338ced66}}
+.node.done .ic{border-color:#22c55e88;color:var(--green);background:#22c55e12}
+.node.fail .ic{border-color:#ef444488;color:var(--red);background:#ef444412}
+.node.warn .ic{border-color:#f5a52488;color:var(--amber);background:#f5a52412}
+.node.skip .ic{opacity:.35}
+
+/* ---------- verdict ---------- */
+.row{display:grid;grid-template-columns:300px 1fr;gap:20px;margin-top:20px}
+.verdict{padding:18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.gauge{width:170px;height:170px}
+.gauge .bg{stroke:var(--line2)}
+.gauge .fg{transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1),stroke .3s}
+.vtitle{font-size:20px;font-weight:700;margin-top:6px;letter-spacing:.3px}
+.vsub{color:var(--ink3);font-size:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:14px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
+.stat b{display:block;font-size:17px}
+.stat span{font-size:11px;color:var(--ink3)}
+.banner{margin-top:12px;font-size:12px;color:var(--ink2);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+
+/* ---------- tests ---------- */
+.testhead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.testhead .sum{margin-left:auto;color:var(--ink2);font-size:12.5px}
+.legend{display:flex;gap:12px;color:var(--ink3);font-size:11.5px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
+.tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:14px 16px}
+.tc{border:1px solid var(--line);border-left:3px solid var(--line2);background:var(--panel2);border-radius:8px;padding:9px 10px;cursor:pointer;transition:border-color .3s,background .3s}
+.tc:hover{border-color:var(--line2)}
+.tc .n{font-size:12.5px;font-weight:600;word-break:break-word}
+.tc .m{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:11px;color:var(--ink3)}
+.tc .hist{display:flex;gap:3px;margin-left:auto}
+.tc .hist i{width:9px;height:9px;border-radius:2px;background:var(--line2)}
+.badge{font-size:10.5px;padding:1px 6px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}
+.badge.ex{border-color:#9887ef66;color:var(--violet)}
+.badge.up{border-color:#f5a52466;color:var(--amber)}
+.tc.pass{border-left-color:var(--green)}
+.tc.fail,.tc.error,.tc.timeout{border-left-color:var(--red);background:#ef44440d}
+.tc.dropped{opacity:.5}
+.tc.dropped .n{text-decoration:line-through}
+.tc.flash{animation:flash .6s}
+@keyframes flash{from{background:#338ced33}}
+.i-pass{background:var(--green)!important}.i-fail,.i-error{background:var(--red)!important}.i-timeout{background:var(--amber)!important}
+.empty{padding:36px;text-align:center;color:var(--ink3)}
+
+/* ---------- code ---------- */
+.codebar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.codebar .rt{border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:4px 9px;font-size:12px;color:var(--ink2)}
+.codebar .rt.on{border-color:var(--blue);color:var(--ink)}
+.codebar .rt .d{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.toggle{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+pre.code{margin:0;padding:12px 0;overflow:auto;max-height:440px;font-size:12.5px;line-height:1.55}
+pre.code .ln{display:block;padding:0 14px 0 0;white-space:pre}
+pre.code .ln::before{content:attr(data-n);display:inline-block;width:38px;text-align:right;margin-right:14px;color:var(--ink3);opacity:.6}
+pre.code .add{background:#22c55e17}.pre.code .add::before{color:var(--green)}
+pre.code .del{background:#ef444417;text-decoration:line-through;text-decoration-color:#ef444466}
+.k{color:#c792ea}.s{color:#a5d6a7}.c{color:#6b7385;font-style:italic}.nu{color:#f5a524}.f{color:#82aaff}
+
+/* ---------- log ---------- */
+.log{max-height:240px;overflow:auto;padding:10px 16px;font-size:12px}
+.log div{display:flex;gap:10px;padding:3px 0;border-bottom:1px dashed #1b2030}
+.log time{color:var(--ink3);font-family:var(--mono);flex:none}
+.err{background:#ef44441a;border:1px solid #ef444466;color:#ffb4b4;padding:10px 12px;border-radius:8px;margin-bottom:14px;display:none}
+
+/* ---------- PR ---------- */
+.units{display:flex;flex-direction:column;gap:10px}
+.unit{border:1px solid var(--line);border-radius:10px;background:var(--panel2);overflow:hidden}
+.unit .uh{display:flex;align-items:center;gap:10px;padding:11px 14px}
+.unit .uh b{font-family:var(--mono);font-size:13px}
+.unit .uh .r{margin-left:auto;font-size:12px;color:var(--ink2)}
+.unit .ub{border-top:1px solid var(--line);padding:10px 14px;font-size:12px;display:none}
+.unit.open .ub{display:block}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.ok{background:#22c55e22;color:#6ee7a0}.pill.bad{background:#ef444422;color:#fca5a5}.pill.run{background:#338ced22;color:#93c5fd}
+.spin{width:14px;height:14px;border:2px solid var(--line2);border-top-color:var(--blue);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fl{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12.5px}
+.fail-line{font-family:var(--mono);font-size:11.5px;color:#fca5a5;white-space:pre-wrap;margin:4px 0 8px 14px}
+.md{white-space:pre-wrap;font-family:var(--mono);font-size:11.5px;max-height:380px;overflow:auto;padding:14px;margin:0;color:var(--ink2)}
+
+/* ---------- bench ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.kpi{padding:16px}
+.kpi .v{font-size:30px;font-weight:700;letter-spacing:-.5px}
+.kpi .l{color:var(--ink3);font-size:12px}
+.kpi .d{font-size:12.5px;margin-top:2px}
+.up{color:var(--green)}
+.chartwrap{position:relative;padding:8px 16px 16px}
+.tip{position:absolute;pointer-events:none;background:#0b0e14;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:12px;display:none;white-space:nowrap;box-shadow:0 8px 24px #0008}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--ink3);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+td.c,th.c{text-align:center}
+.yes{color:var(--green)}.no{color:var(--red)}
+tr.fixed td{background:#338ced0f}
+
+/* ---------- how ---------- */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.how .panel{padding:18px}
+.how h4{margin:6px 0 6px;font-size:15px}
+.how p{color:var(--ink2);margin:0;font-size:13px}
+.num{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#338ced22;color:var(--blue);font-weight:700}
+@media(max-width:1100px){.grid,.row{grid-template-columns:1fr}.side{position:static}.kpis,.how{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="13" cy="17" r="10" fill="none" stroke="#338ced" stroke-width="2.4"/>
+      <circle cx="21" cy="17" r="10" fill="none" stroke="#22c55e" stroke-width="2.4"/>
+      <path d="M12.5 17.5l3.2 3.2 6-6.5" fill="none" stroke="#e8eaf0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div><h1>CrossCheck</h1><small>Coding agents generate code. CrossCheck proves it works.</small></div>
+  </div>
+  <div class="models" id="models"></div>
+</div>
+
+<nav>
+  <button class="on" data-tab="live">Live verification</button>
+  <button data-tab="pr">Pull request check</button>
+  <button data-tab="bench">Benchmark</button>
+  <button data-tab="how">How it works</button>
+</nav>
+
+<!-- ======================================================= LIVE -->
+<section class="tab on" id="tab-live">
+  <div class="err" id="err"></div>
+  <div class="grid">
+    <aside class="side panel pad">
+      <h3>1 · Task</h3>
+      <div class="tasklist" id="tasklist"></div>
+      <details>
+        <summary>View / edit the task spec</summary>
+        <textarea id="taskText" rows="14" style="margin-top:8px"></textarea>
+      </details>
+
+      <h3 style="margin-top:18px">2 · Code source</h3>
+      <div class="seg" id="mode">
+        <button class="on" data-mode="gen">Writer generates it</button>
+        <button data-mode="ext">Verify existing code</button>
+      </div>
+      <div id="extBox" style="display:none">
+        <label class="l">Load a sample (AI-written code with hidden bugs)</label>
+        <select id="sample"></select>
+        <label class="l">Or paste code from Claude Code, Cursor, OpenCode…</label>
+        <textarea id="extCode" rows="9" placeholder="def my_function(...):"></textarea>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--ink2)">
+          <input type="checkbox" id="fix" checked> Let the Writer repair it if tests fail
+        </label>
+      </div>
+
+      <details>
+        <summary>Models &amp; loop settings</summary>
+        <label class="l">Writer (generator)</label><input type="text" id="mGen">
+        <label class="l">Tester(s) (verifier) - comma-separate to vote</label><input type="text" id="mVer">
+        <label class="l">Max repair rounds: <b id="rv"></b></label><input type="range" id="rounds" min="0" max="5" style="width:100%">
+      </details>
+
+      <button class="run" id="runBtn">Run CrossCheck</button>
+      <div class="hint" id="runHint">The Writer and Tester work in parallel and never see each other's work.</div>
+    </aside>
+
+    <main>
+      <div class="panel">
+        <div class="pipe" id="pipe">
+          <div class="node" data-n="writer"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></div><div class="t">Writer</div><div class="s">writes the code</div></div>
+          <div class="node" data-n="tester"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11l2 2 3.5-4"/></svg></div><div class="t">Tester</div><div class="s">independent adversarial tests</div></div>
+          <div class="node" data-n="sandbox"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7.5 10l2.5 2-2.5 2M12.5 15h4"/></svg></div><div class="t">Sandbox</div><div class="s">runs the tests for real</div></div>
+          <div class="node" data-n="repair"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 13a8 8 0 0 0 14.6 4.5L20 16M4 4v4h4M20 20v-4h-4"/></svg></div><div class="t">Repair loop</div><div class="s">failures go back to the Writer</div></div>
+          <div class="node" data-n="verdict"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.3-3 8-7 9.5-4-1.5-7-5.2-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></div><div class="t">Verdict</div><div class="s">trust score &amp; report</div></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="panel verdict" id="verdict">
+          <svg class="gauge" viewBox="0 0 120 120">
+            <circle class="bg" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
+            <circle class="fg" id="gfg" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-linecap="round"
+              stroke="#338ced" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
+            <text id="gnum" x="60" y="62" text-anchor="middle" font-size="30" font-weight="700" fill="#e8eaf0" font-family="Inter,Segoe UI,sans-serif">-</text>
+            <text x="60" y="80" text-anchor="middle" font-size="9.5" fill="#6b7385" font-family="Inter,Segoe UI,sans-serif" letter-spacing="1">TRUST SCORE</text>
+          </svg>
+          <div class="vtitle" id="vtitle">Waiting</div>
+          <div class="vsub" id="vsub">Pick a task and press Run</div>
+          <div class="stats">
+            <div class="stat"><b id="sTests">-</b><span>tests passed</span></div>
+            <div class="stat"><b id="sBugs">-</b><span>bugs found / fixed</span></div>
+            <div class="stat"><b id="sRounds">-</b><span>repair rounds</span></div>
+            <div class="stat"><b id="sDropped">-</b><span>bad tests dropped</span></div>
+          </div>
+          <div class="banner" id="indep">Independence: -</div>
+        </div>
+
+        <div class="panel">
+          <div class="testhead">
+            <h3>Tests</h3>
+            <div class="legend"><span><i style="background:var(--green)"></i>pass</span><span><i style="background:var(--red)"></i>fail</span><span><i style="background:var(--amber)"></i>timeout</span><span><i style="background:var(--violet)"></i>task example</span></div>
+            <div class="sum" id="tsum"></div>
+          </div>
+          <div class="tests" id="tests"><div class="empty" style="grid-column:1/-1">Tests written by the independent Tester will appear here, then light up as the sandbox runs them.</div></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="codebar" id="codebar"><h3 style="margin-right:8px">Code</h3><span class="hint" style="margin:0">no code yet</span></div>
+        <pre class="code" id="code"></pre>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="testhead"><h3>Activity</h3><div class="sum" id="saved"></div></div>
+        <div class="log" id="log"></div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ======================================================= PR -->
+<section class="tab" id="tab-pr">
+  <div class="grid">
+    <aside class="side panel pad">
+      <h3>Verify a pull request</h3>
+      <p class="hint" style="font-size:13px;color:var(--ink2)">CrossCheck reads each changed function's <b>docstring as the spec</b>. The Tester writes tests from it without seeing the code, the tests run against the real module, and failures are re-checked before they're reported.</p>
+      <label class="l">Files to check</label>
+      <div id="prFiles"></div>
+      <label class="l">PR description (optional extra spec)</label>
+      <textarea id="prCtx" rows="3" placeholder="e.g. Add money parsing and discounts for checkout"></textarea>
+      <button class="run" id="prBtn">Run PR check</button>
+      <div class="hint">In CI this is <code>crosscheck diff --base origin/main</code>, run by the included GitHub Action on every pull request.</div>
+    </aside>
+    <main>
+      <div class="kpis" id="prKpis" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px"></div>
+      <div class="units" id="units"><div class="panel empty">Results for each changed function and class will stream in here.</div></div>
+      <div class="panel" style="margin-top:16px">
+        <div class="testhead"><h3>Pull request comment</h3><button class="chip" id="copyMd" style="margin-left:auto">Copy markdown</button></div>
+        <pre class="md" id="prMd">The markdown CrossCheck posts on the PR appears here.</pre>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ======================================================= BENCH -->
+<section class="tab" id="tab-bench">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+    <div class="seg" id="bset" style="margin:0;width:320px">
+      <button class="on" data-set="hard">Hard set</button>
+      <button data-set="standard">Standard set</button>
+    </div>
+    <div class="hint" style="margin:0" id="bdesc"></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="row" style="grid-template-columns:1.1fr 1fr">
+    <div class="panel">
+      <div class="testhead"><h3>Problems solved · scored on hidden tests neither agent saw</h3></div>
+      <div class="chartwrap" id="chartwrap"><svg id="chart" width="100%" height="330"></svg><div class="tip" id="tip"></div></div>
+    </div>
+    <div class="panel" style="max-height:420px;overflow:auto">
+      <table id="btable"></table>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= HOW -->
+<section class="tab" id="tab-how">
+  <div class="how">
+    <div class="panel"><div class="num">1</div><h4>Writer generates</h4><p>Any model (a small local Llama, Gemini, GPT, Claude) writes the code. Or bring code from any coding agent.</p></div>
+    <div class="panel"><div class="num">2</div><h4>Tester attacks, blind</h4><p>A <b>different model from a different vendor</b> reads only the spec and writes adversarial tests: edge cases, bad input, boundaries. It never sees the code or the Writer's reasoning.</p></div>
+    <div class="panel"><div class="num">3</div><h4>Sandbox decides</h4><p>Tests are executed in isolation (Docker, or a time-limited process). The verdict is evidence from execution, not a model's opinion.</p></div>
+    <div class="panel"><div class="num">4</div><h4>Repair loop</h4><p>Failing tests and errors go back to the Writer. It repairs from the <b>best attempt so far</b>, and switches to a fresh rewrite when patching stalls.</p></div>
+    <div class="panel"><div class="num">5</div><h4>Tests are checked too</h4><p>A test that crashes on its own, fails a reference solution, or keeps failing gets re-checked; if the Tester(s) vote it wrong, it's dropped and listed in the report.</p></div>
+    <div class="panel"><div class="num">6</div><h4>Trust score</h4><p>pass rate × test depth × independence (same model 0.8, same vendor 0.9, other vendor 1.0). Code that still fails is capped at LOW, and nothing is VERIFIED without independent tests.</p></div>
+  </div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const short = m => (m || "").split("/").pop().replace("-instruct", "");
+const vendor = m => { const p = (m || "").split("/"); return p[0] === "openrouter" ? p[1] : p[0]; };
+const pretty = n => n.replace(/^test_/, "").replace(/_/g, " ");
+let S = {}, task = null, mode = "gen";
+
+/* ---------------------------------------------------------------- tabs */
+$$("nav button").forEach(b => b.onclick = () => {
+  $$("nav button").forEach(x => x.classList.toggle("on", x === b));
+  $$(".tab").forEach(t => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
+  if (b.dataset.tab === "bench") drawBench();
+});
+
+/* ---------------------------------------------------------------- init */
+async function init() {
+  S = await (await fetch("/api/state")).json();
+  const vers = S.verifiers.map(v => `<span class="chip"><span class="dot" style="background:var(--green)"></span>Tester <b>${esc(short(v))}</b> · ${esc(vendor(v))}</span>`).join("");
+  $("#models").innerHTML =
+    `<span class="chip"><span class="dot" style="background:var(--blue)"></span>Writer <b>${esc(short(S.generator))}</b> · ${esc(vendor(S.generator))}</span>
+     <span class="arrow">→</span>${vers}
+     <span class="chip">${S.key_set ? "🔑 key set" : "⚠️ no API key"}</span>
+     <span class="chip">Sandbox: ${S.docker ? "Docker" : "isolated process"}</span>`;
+  $("#tasklist").innerHTML = S.tasks.map((t, i) => `<button class="task" data-i="${i}"><b>${esc(t.title)}</b><span>${esc(t.file)}</span></button>`).join("");
+  $$(".task").forEach(b => b.onclick = () => pickTask(+b.dataset.i));
+  const pref = S.tasks.findIndex(t => t.file === "lru_cache.md");
+  pickTask(pref >= 0 ? pref : 0);
+  $("#sample").innerHTML = `<option value="">- choose -</option>` + S.samples.map((s, i) => `<option value="${i}">${esc(s.file)}</option>`).join("");
+  $("#sample").onchange = e => { const s = S.samples[e.target.value]; if (!s) return;
+    $("#extCode").value = s.text;
+    const base = s.file.replace("_buggy.py", "");
+    const ti = S.tasks.findIndex(t => t.file.replace(".md", "") === base || t.file.startsWith(base.split("_")[0]));
+    if (ti >= 0) pickTask(ti); };
+  $("#mGen").value = S.generator; $("#mVer").value = S.verifiers.join(", ");
+  $("#rounds").value = S.max_rounds; $("#rv").textContent = S.max_rounds;
+  $("#rounds").oninput = e => $("#rv").textContent = e.target.value;
+  $$("#mode button").forEach(b => b.onclick = () => { mode = b.dataset.mode;
+    $$("#mode button").forEach(x => x.classList.toggle("on", x === b));
+    $("#extBox").style.display = mode === "ext" ? "block" : "none"; });
+  $("#prFiles").innerHTML = S.pr_files.map(f => `<label class="fl"><input type="checkbox" checked value="${esc(f)}"><code>${esc(f)}</code></label>`).join("") || `<div class="hint">No files in examples/</div>`;
+  drawBench();
+}
+function pickTask(i) {
+  task = S.tasks[i];
+  $$(".task").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+  $("#taskText").value = task.text;
+}
+
+/* ---------------------------------------------------------------- streaming */
+async function stream(url, body, onEvent) {
+  const res = await fetch(url, {method: "POST", body: JSON.stringify(body)});
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, {stream: true});
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (line.trim()) onEvent(JSON.parse(line));
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- live run */
+let R;  // run state
+const node = n => $(`.node[data-n="${n}"]`);
+function setNode(n, state, text) {
+  const el = node(n); el.classList.remove("active", "done", "fail", "warn", "skip", "flow");
+  if (state) el.classList.add(...state.split(" "));
+  if (text !== undefined) el.querySelector(".s").textContent = text;
+}
+function log(msg, cls) {
+  const t = ((Date.now() - R.t0) / 1000).toFixed(1).padStart(5, " ") + "s";
+  $("#log").insertAdjacentHTML("beforeend", `<div><time>${t}</time><span class="${cls || ""}">${msg}</span></div>`);
+  $("#log").scrollTop = 1e9;
+}
+function resetLive() {
+  R = {t0: Date.now(), rounds: [], tests: {}, order: [], trusted: new Set(), status: {}, hist: {}, dropped: {}, upheld: {}, origin: {}, sel: 0, diff: false, multi: false};
+  ["writer", "tester", "sandbox", "repair", "verdict"].forEach(n => setNode(n, "", node(n).querySelector(".s").dataset.d || node(n).querySelector(".s").textContent));
+  $("#tests").innerHTML = ""; $("#log").innerHTML = ""; $("#saved").textContent = ""; $("#tsum").textContent = "";
+  $("#err").style.display = "none";
+  setGauge(null); $("#vtitle").textContent = "Running…"; $("#vtitle").style.color = "";
+  $("#vsub").textContent = ""; ["#sTests", "#sBugs", "#sRounds", "#sDropped"].forEach(s => $(s).textContent = "-");
+  renderCode();
+}
+$$(".node .s").forEach(s => s.dataset.d = s.textContent);
+
+$("#runBtn").onclick = async () => {
+  const btn = $("#runBtn"); btn.disabled = true; btn.textContent = "Running…";
+  resetLive();
+  const ext = mode === "ext" ? $("#extCode").value.trim() : "";
+  if (mode === "ext" && !ext) { alert("Paste code or load a sample first."); btn.disabled = false; btn.textContent = "Run CrossCheck"; return; }
+  try {
+    await stream("/api/run", {task: $("#taskText").value, code: ext, repair: mode === "gen" || $("#fix").checked,
+      generator: $("#mGen").value, verifier: $("#mVer").value, rounds: +$("#rounds").value}, onLive);
+  } catch (e) { showErr(e.message); }
+  btn.disabled = false; btn.textContent = "Run CrossCheck";
+};
+function showErr(m) { $("#err").textContent = m; $("#err").style.display = "block"; }
+
+function onLive(e) {
+  switch (e.kind) {
+    case "start":
+      R.external = e.external; R.multi = e.verifiers.length > 1;
+      log(`Task <b>${esc(e.task)}</b> · Writer <b>${esc(e.external ? "external code" : short(e.generator))}</b> · Tester <b>${esc(e.verifiers.map(short).join(" + "))}</b>`);
+      setNode("tester", "active", e.verifiers.length > 1 ? `${e.verifiers.length} models writing tests…` : "writing adversarial tests…");
+      if (e.external) setNode("writer", "done", "external code loaded");
+      break;
+    case "generating": setNode("writer", "active flow", "writing the first draft…"); log("Writer is drafting code while the Tester writes tests - in parallel, blind to each other"); break;
+    case "code":
+      R.rounds[e.round] = {code: e.code}; R.sel = e.round;
+      if (e.round === 0) setNode("writer", "done", R.external ? "external code loaded" : "first draft ready");
+      else { setNode("repair", "done", `round ${e.round} code ready`); setNode("writer", "done", `repaired (round ${e.round})`); }
+      renderCode(); break;
+    case "tests":
+      R.trusted = new Set(Object.keys(e.trusted)); R.origin = e.origin || {};
+      R.tests = {...e.trusted, ...e.tests}; R.order = Object.keys(R.tests);
+      setNode("tester", "done flow", `${Object.keys(e.tests).length} adversarial + ${R.trusted.size} examples`);
+      log(`Tester wrote <b>${Object.keys(e.tests).length}</b> adversarial tests; the task gives <b>${R.trusted.size}</b> trusted examples`);
+      renderTests(); break;
+    case "dropped":
+      R.dropped[e.name] = e.reason; log(`⚠️ Dropped <b>${esc(pretty(e.name))}</b>: ${esc(e.reason)}`, "w");
+      renderTests(); break;
+    case "running":
+      setNode("sandbox", "active", `round ${e.round}: running ${e.n_tests} tests…`);
+      if (e.round > 0) setNode("repair", "done flow", `round ${e.round} submitted`); break;
+    case "result": {
+      const run = e.run; R.rounds[e.round] = {...(R.rounds[e.round] || {}), run};
+      run.results.forEach(r => { R.status[r.name] = r; (R.hist[r.name] = R.hist[r.name] || [])[e.round] = r.status; });
+      const ok = run.passed === run.total;
+      setNode("sandbox", ok ? "done flow" : "fail flow", `round ${e.round}: ${run.passed}/${run.total} passed · ${run.seconds}s`);
+      log(`Sandbox round ${e.round}: <b class="${ok ? "yes" : "no"}">${run.passed}/${run.total}</b> passed${run.import_error ? " - code failed to load" : ""}`);
+      $("#tsum").textContent = `round ${e.round}: ${run.passed}/${run.total} passing`;
+      renderTests(true); renderCode(); break; }
+    case "reviewing":
+      setNode("tester", "active", `re-checking a disputed test…`);
+      log(`🔎 Test <b>${esc(pretty(e.name))}</b> keeps failing - asking ${e.reviewers.length > 1 ? "all Testers to vote" : "the Tester to re-check it"}`); break;
+    case "kept":
+      R.upheld[e.name] = e.votes; setNode("tester", "done", "disputed tests upheld");
+      log(`Test <b>${esc(pretty(e.name))}</b> upheld (${e.votes.filter(x => x).length}/${e.votes.length} votes): the code is wrong, not the test`); renderTests(); break;
+    case "repairing":
+      setNode("repair", "active", `round ${e.round}: fixing ${e.failures} failure(s)…`); setNode("writer", "active", "repairing…");
+      log(`↻ Repair round ${e.round}: sending ${e.failures} failing test(s) and errors back to the Writer`); break;
+    case "escalating":
+      R.escRound = e.round; setNode("repair", "warn active", `escalated to ${short(e.model)}…`); setNode("writer", "warn active", `${short(e.model)} is repairing`);
+      log(`⇪ Small model couldn't get verified - escalating ${e.failures} failing test(s) to <b>${esc(short(e.model))}</b> (the big model is only paid for here)`); break;
+    case "fresh": log("No progress - the Writer is asked for a fresh rewrite instead of another patch"); setNode("repair", "warn active", "stuck → fresh rewrite"); break;
+    case "warning": log("⚠️ " + esc(e.message)); break;
+    case "error": showErr(e.message); log("❌ " + esc(e.message), "no"); setNode("verdict", "fail", "error"); break;
+    case "done": finish(e.verification); break;
+    case "saved": $("#saved").textContent = "report: " + e.path; break;
+  }
+}
+
+function renderTests(flash) {
+  const box = $("#tests");
+  if (!R.order.length) return;
+  box.innerHTML = R.order.map(n => {
+    const r = R.status[n], st = R.dropped[n] ? "dropped" : (r ? r.status : "");
+    const hist = (R.hist[n] || []).map(h => `<i class="i-${h}" title="${h}"></i>`).join("");
+    const badges = [R.trusted.has(n) ? `<span class="badge ex">task example</span>` : (R.multi && R.origin[n] ? `<span class="badge">${esc(short(R.origin[n]))}</span>` : `<span class="badge">adversarial</span>`),
+      R.upheld[n] ? `<span class="badge up">re-checked ✓</span>` : "", R.dropped[n] ? `<span class="badge">dropped</span>` : ""].join("");
+    return `<div class="tc ${st} ${flash && r ? "flash" : ""}" data-n="${esc(n)}"><div class="n">${esc(pretty(n))}</div><div class="m">${badges}<span class="hist">${hist}</span></div></div>`;
+  }).join("");
+  $$(".tc").forEach(c => c.onclick = () => showTest(c.dataset.n));
+}
+function showTest(n) {
+  const r = R.status[n] || {};
+  const msg = R.dropped[n] ? "Dropped: " + R.dropped[n] : (r.message || (r.status === "pass" ? "passed" : "not run yet"));
+  const w = window.open("", "_blank", "width=720,height=560");
+  w.document.write(`<title>${esc(n)}</title><body style="background:#0a0c11;color:#e8eaf0;font:13px Segoe UI,sans-serif;padding:18px">
+   <h3 style="margin-top:0">${esc(pretty(n))}</h3><pre style="background:#11141b;padding:12px;border-radius:8px;overflow:auto">${esc(R.tests[n])}</pre>
+   <h4>Latest result: ${esc(r.status || (R.dropped[n] ? "dropped" : "-"))}</h4><pre style="background:#11141b;padding:12px;border-radius:8px;white-space:pre-wrap">${esc(msg)}</pre></body>`);
+}
+
+/* gauge */
+function setGauge(score, color) {
+  const fg = $("#gfg"), C = 314.16;
+  if (score == null) { fg.style.strokeDashoffset = C; $("#gnum").textContent = "-"; return; }
+  fg.style.stroke = color; fg.style.strokeDashoffset = C * (1 - score / 100);
+  let cur = 0; const step = () => { cur = Math.min(score, cur + Math.max(1, Math.round(score / 30)));
+    $("#gnum").textContent = cur; if (cur < score) requestAnimationFrame(step); }; step();
+}
+function finish(v) {
+  const color = v.verified ? "var(--green)" : v.verdict === "UNVERIFIED" ? "var(--amber)" : "var(--red)";
+  const hex = v.verified ? "#22c55e" : v.verdict === "UNVERIFIED" ? "#f5a524" : "#ef4444";
+  setGauge(v.trust_score, hex);
+  $("#vtitle").textContent = v.verdict; $("#vtitle").style.color = color;
+  $("#vsub").textContent = `${v.grade} trust · ${v.seconds}s · best = round ${v.best_round}`;
+  $("#sTests").textContent = `${v.tests_passed}/${v.tests_total}`;
+  $("#sBugs").textContent = `${v.bugs_found} / ${v.bugs_fixed}`;
+  $("#sRounds").textContent = v.repair_rounds;
+  $("#sDropped").textContent = Object.keys(v.dropped_tests).length;
+  $("#indep").innerHTML = `Independence: <b>${esc(v.independence)}</b>` + (v.escalated_to ? `<br>Escalated to <b>${esc(short(v.escalated_to))}</b>` : "");
+  setNode("verdict", v.verified ? "done" : "fail", v.verified ? "verified ✓" : v.verdict.toLowerCase());
+  ["writer", "tester", "sandbox", "repair"].forEach(n => node(n).classList.remove("active", "flow"));
+  if (!v.repair_rounds) setNode("repair", "skip", "not needed");
+  // final per-test state against the final test set
+  R.order = Object.keys(v.tests).concat(Object.keys(v.dropped_src));
+  R.tests = {...v.tests, ...v.dropped_src};
+  const best = v.rounds.find(r => r.round === v.best_round);
+  best.run.results.forEach(r => R.status[r.name] = r);
+  R.sel = v.best_round; R.rounds = v.rounds.map(r => ({code: r.code, run: r.run}));
+  renderTests(); renderCode();
+  log(`<b style="color:${color}">${v.verdict}</b> · trust ${v.trust_score}/100 · ${v.tests_passed}/${v.tests_total} tests · bugs found ${v.bugs_found}, fixed ${v.bugs_fixed}`);
+}
+
+/* code view with round tabs + diff vs round 0 */
+const KW = /\b(def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|import|from|as|with|try|except|raise|finally|lambda|yield|pass|break|continue|global|nonlocal|assert|del|self)\b/;
+function hl(line) {
+  const re = /(#.*$)|("""|'''|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b(?=\s*\()|\b([A-Za-z_]\w*)\b/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(last, m.index)); last = re.lastIndex;
+    if (m[1]) out += `<span class="c">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="s">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="nu">${esc(m[3])}</span>`;
+    else if (m[4]) out += KW.test(m[4]) && m[4].match(KW)[0] === m[4] ? `<span class="k">${m[4]}</span>` : `<span class="f">${esc(m[4])}</span>`;
+    else out += KW.test(m[5]) && m[5].match(KW)[0] === m[5] ? `<span class="k">${m[5]}</span>` : esc(m[5]);
+  }
+  return out + esc(line.slice(last));
+}
+function lineDiff(a, b) {  // LCS on lines
+  const n = a.length, m = b.length, dp = Array.from({length: n + 1}, () => new Int16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { out.push([" ", b[j]]); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) out.push(["-", a[i++]]); else out.push(["+", b[j++]]);
+  }
+  while (i < n) out.push(["-", a[i++]]); while (j < m) out.push(["+", b[j++]]);
+  return out;
+}
+function renderCode() {
+  const bar = $("#codebar");
+  if (!R || !R.rounds.length) { bar.innerHTML = `<h3 style="margin-right:8px">Code</h3><span class="hint" style="margin:0">no code yet</span>`; $("#code").innerHTML = ""; return; }
+  bar.innerHTML = `<h3 style="margin-right:8px">Code</h3>` + R.rounds.map((r, i) => {
+    if (!r) return "";
+    const run = r.run, col = !run ? "var(--ink3)" : run.passed === run.total ? "var(--green)" : "var(--red)";
+    const lab = i === 0 ? (R.external ? "Original" : "First draft") : (R.escRound != null && i >= R.escRound ? "Escalated" : "Round " + i);
+    return `<button class="rt ${i === R.sel ? "on" : ""}" data-r="${i}"><span class="d" style="background:${col}"></span>${lab}${run ? ` · ${run.passed}/${run.total}` : ""}</button>`;
+  }).join("") + (R.rounds.length > 1 ? `<label class="toggle"><input type="checkbox" id="dt" ${R.diff ? "checked" : ""}> diff vs first draft</label>` : "");
+  $$(".rt").forEach(b => b.onclick = () => { R.sel = +b.dataset.r; renderCode(); });
+  const dt = $("#dt"); if (dt) dt.onchange = () => { R.diff = dt.checked; renderCode(); };
+  const cur = (R.rounds[R.sel] || {}).code || "";
+  let html;
+  if (R.diff && R.sel > 0) {
+    let n = 0;
+    html = lineDiff(R.rounds[0].code.split("\n"), cur.split("\n")).map(([t, l]) =>
+      `<span class="ln ${t === "+" ? "add" : t === "-" ? "del" : ""}" data-n="${t === "-" ? "−" : (++n) + (t === "+" ? "+" : "")}">${hl(l)}</span>`).join("");
+  } else html = cur.split("\n").map((l, i) => `<span class="ln" data-n="${i + 1}">${hl(l)}</span>`).join("");
+  $("#code").innerHTML = html;
+}
+
+/* ---------------------------------------------------------------- PR check */
+$("#prBtn").onclick = async () => {
+  const files = $$("#prFiles input:checked").map(i => i.value);
+  if (!files.length) return alert("Pick at least one file.");
+  const btn = $("#prBtn"); btn.disabled = true; btn.textContent = "Checking…";
+  $("#units").innerHTML = ""; $("#prMd").textContent = "…"; $("#prKpis").innerHTML = "";
+  let cur = null;
+  const cards = {};
+  try {
+    await stream("/api/diff", {files, context: $("#prCtx").value}, e => {
+      if (e.kind === "target") {
+        const t = e.target; cur = `${t.module}.${t.name}`;
+        $("#units").insertAdjacentHTML("beforeend", `<div class="unit" id="u${Object.keys(cards).length}"><div class="uh"><div class="spin"></div><b>${esc(cur)}</b><span class="hint" style="margin:0">${t.kind} · ${esc(t.file)}:${t.lines[0]}</span><span class="r">writing tests from the docstring…</span></div><div class="ub"></div></div>`);
+        cards[cur] = $("#units").lastElementChild;
+      } else if (cur && e.kind === "result") {
+        const c = cards[cur], run = e.run;
+        c.querySelector(".r").textContent = `${run.passed}/${run.total} passed`;
+        c.querySelector(".ub").innerHTML = run.results.filter(r => r.status !== "pass").map(r =>
+          `<div class="fl"><span class="no">✘</span><code>${esc(pretty(r.name))}</code></div><div class="fail-line">${esc(r.message)}</div>`).join("");
+      } else if (cur && e.kind === "reviewing") { cards[cur].querySelector(".r").textContent = "re-checking disputed tests…"; }
+      else if (cur && e.kind === "dropped") {
+        cards[cur].querySelector(".ub").insertAdjacentHTML("beforeend", `<div class="fl" style="color:var(--amber)">⚠️ dropped <code>${esc(pretty(e.name))}</code>: ${esc(e.reason)}</div>`);
+      } else if (cur && e.kind === "done") {
+        const v = e.verification, c = cards[cur];
+        c.querySelector(".spin").outerHTML = `<span class="pill ${v.verified ? "ok" : "bad"}">${v.verified ? "VERIFIED" : "FAILING"}</span>`;
+        c.querySelector(".r").innerHTML = `${v.tests_passed}/${v.tests_total} tests · trust <b>${v.trust_score}</b>`;
+        // show only final failures
+        const fails = v.rounds[0].run.results.filter(r => r.status !== "pass" && v.tests[r.name]);
+        const dropped = Object.entries(v.dropped_tests);
+        c.querySelector(".ub").innerHTML = (fails.map(r => `<div class="fl"><span class="no">✘</span><code>${esc(pretty(r.name))}</code>${v.votes[r.name] ? `<span class="badge up">upheld on re-check</span>` : ""}</div><div class="fail-line">${esc(r.message)}</div>`).join("")
+          || `<div class="fl yes">All ${v.tests_total} tests pass.</div>`) +
+          dropped.map(([n, why]) => `<div class="fl" style="color:var(--amber)">⚠️ Tester's own mistake caught: <code>${esc(pretty(n))}</code> dropped (${esc(why)})</div>`).join("");
+        c.classList.toggle("open", true);
+        c.querySelector(".uh").onclick = () => c.classList.toggle("open");
+      } else if (e.kind === "diff_done") {
+        $("#prMd").textContent = e.markdown;
+        const bad = e.units.filter(u => !u.verdict).length;
+        $("#prKpis").innerHTML = `<div class="panel kpi"><div class="v">${e.units.length}</div><div class="l">changed units checked</div></div>
+          <div class="panel kpi"><div class="v ${bad ? "no" : "yes"}">${bad}</div><div class="l">with real bugs (would block the PR)</div></div>
+          <div class="panel kpi"><div class="v">${e.seconds}s</div><div class="l">total time</div></div>`;
+        if (!e.units.length) $("#units").innerHTML = `<div class="panel empty">No public functions/classes with docstrings found.</div>`;
+      } else if (e.kind === "error") { $("#units").insertAdjacentHTML("beforeend", `<div class="err" style="display:block">${esc(e.message)}</div>`); }
+    });
+  } catch (err) { alert(err.message); }
+  btn.disabled = false; btn.textContent = "Run PR check";
+};
+$("#copyMd").onclick = () => navigator.clipboard.writeText($("#prMd").textContent);
+
+/* ---------------------------------------------------------------- benchmark */
+let bset = "hard";
+$$("#bset button").forEach(b => b.onclick = () => { bset = b.dataset.set; $$("#bset button").forEach(x => x.classList.toggle("on", x === b)); drawBench(); });
+function drawBench() {
+  const data = S.bench && S.bench[bset];
+  if (!data || !data.summary) { $("#kpis").innerHTML = `<div class="panel kpi" style="grid-column:1/-1"><div class="l">No results for this set yet. Run <code>crosscheck bench${bset === "hard" ? " --problems benchmark/problems_hard.json" : ""}</code>.</div></div>`; $("#chart").innerHTML = ""; $("#btable").innerHTML = ""; return; }
+  const s = data.summary, gain = (s.pass_rate_crosscheck - s.pass_rate_alone);
+  const gap = s.pass_rate_big != null ? s.pass_rate_big - s.pass_rate_alone : null;
+  $("#bdesc").textContent = `${s.problems} problems · Writer ${short(s.generator)} · Tester ${short(s.verifier)}`;
+  $("#kpis").innerHTML = `
+    <div class="panel kpi"><div class="l">${esc(short(s.generator))} alone</div><div class="v">${s.pass_rate_alone}%</div></div>
+    <div class="panel kpi" style="border-color:#338ced66"><div class="l">${esc(short(s.generator))} + CrossCheck</div><div class="v" style="color:var(--blue)">${s.pass_rate_crosscheck}%</div><div class="d up">+${gain.toFixed(1)} points${gap ? ` · closes ${Math.round(100 * gain / gap)}% of the gap` : ""}</div></div>
+    ${s.pass_rate_escalated != null ? `<div class="panel kpi" style="border-color:#1757ac"><div class="l">+ escalation to ${esc(short(s.big_model))}</div><div class="v" style="color:#84b9f3">${s.pass_rate_escalated}%</div><div class="d" style="color:var(--ink3)">big model needed on only ${s.escalation_rate}% of tasks</div></div>` : ""}
+    <div class="panel kpi"><div class="l">${esc(short(s.big_model))} alone (large)</div><div class="v">${s.pass_rate_big ?? "-"}%</div><div class="d" style="color:var(--ink3)">big model on 100% of tasks</div></div>
+    <div class="panel kpi"><div class="l">Wrong code CrossCheck refused to verify</div><div class="v yes">${s.wrong_code_flagged ?? "-"}%</div><div class="d" style="color:var(--ink3)">"VERIFIED" stamps correct: ${s.verified_stamp_precision ?? "-"}% · ${s.broken_by_crosscheck} broken</div></div>`;
+  // chart
+  const svg = $("#chart"), W = svg.clientWidth || 600, H = 330, pl = 44, pb = 52, pt = 26;
+  const bars = [[short(s.generator) + " alone", s.pass_rate_alone, "#5c6370"], [short(s.generator) + " + CrossCheck", s.pass_rate_crosscheck, "#338ced"]];
+  if (s.pass_rate_escalated != null) bars.push(["+ escalation", s.pass_rate_escalated, "#1757ac"]);
+  if (s.pass_rate_big != null) bars.push([short(s.big_model) + " (large)", s.pass_rate_big, "#5c6370"]);
+  const cw = (W - pl - 10) / bars.length, bw = Math.min(110, cw * .5), y = v => pt + (H - pt - pb) * (1 - v / 100);
+  let g = [0, 25, 50, 75, 100].map(t => `<line x1="${pl}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="#232937"/><text x="${pl - 8}" y="${y(t) + 4}" text-anchor="end" fill="#6b7385" font-size="11">${t}%</text>`).join("");
+  bars.forEach(([lab, v, col], i) => {
+    const x = pl + cw * i + (cw - bw) / 2, top = y(v || 0), h = H - pb - top;
+    g += `<path d="M${x},${H - pb} V${top + 4} q0,-4 4,-4 h${bw - 8} q4,0 4,4 V${H - pb} Z" fill="${col}" class="bar" data-i="${i}" style="transition:opacity .2s"/>
+      <text x="${x + bw / 2}" y="${top - 8}" text-anchor="middle" fill="#e8eaf0" font-size="17" font-weight="700">${v}%</text>
+      <text x="${x + bw / 2}" y="${H - pb + 20}" text-anchor="middle" fill="#9aa3b5" font-size="12">${esc(lab)}</text>
+      <rect x="${pl + cw * i}" y="${pt}" width="${cw}" height="${H - pt - pb + 30}" fill="transparent" class="hit" data-i="${i}"/>`;
+  });
+  svg.innerHTML = g;
+  const probs = Object.entries(data.problems).filter(([, p]) => p.crosscheck);
+  const key = ["alone", "crosscheck"].concat(s.pass_rate_escalated != null ? ["escalated"] : [], ["big"]);
+  $$("#chart .hit").forEach(h => {
+    h.onmousemove = ev => { const i = +h.dataset.i, k = key[i];
+      const solved = probs.filter(([, p]) => p[k] && p[k].solved).length;
+      const tip = $("#tip"); tip.style.display = "block";
+      const extra = k === "crosscheck" ? `<br><span class="up">${s.fixed_by_crosscheck} rescued from failing drafts</span>` :
+        k === "escalated" ? `<br><span style="color:#84b9f3">big model called on ${s.escalation_rate}% of tasks</span>` : "";
+      tip.innerHTML = `<b>${esc(bars[i][0])}</b><br>${solved} of ${probs.length} problems fully solved${extra}`;
+      const r = $("#chartwrap").getBoundingClientRect(); tip.style.left = (ev.clientX - r.left + 14) + "px"; tip.style.top = (ev.clientY - r.top - 10) + "px";
+      $$("#chart .bar").forEach(b => b.style.opacity = +b.dataset.i === i ? 1 : .45); };
+    h.onmouseleave = () => { $("#tip").style.display = "none"; $$("#chart .bar").forEach(b => b.style.opacity = 1); };
+  });
+  const mark = p => p ? (p.solved ? `<span class="yes">✔</span>` : `<span class="no">✘</span>`) : "-";
+  const hasE = s.pass_rate_escalated != null;
+  $("#btable").innerHTML = `<tr><th>Problem</th><th class="c">Alone</th><th class="c">+ CrossCheck</th>${hasE ? `<th class="c">+ Escalation</th>` : ""}<th class="c">Large</th><th class="c">Verdict</th></tr>` +
+    probs.map(([id, p]) => `<tr class="${!p.alone.solved && p.crosscheck.solved ? "fixed" : ""}"><td><code>${esc(id)}</code></td><td class="c">${mark(p.alone)}</td><td class="c">${mark(p.crosscheck)}</td>${hasE ? `<td class="c">${p.used_big ? mark(p.escalated) : `<span style="color:var(--ink3)">not needed</span>`}</td>` : ""}<td class="c">${mark(p.big)}</td><td class="c">${p.verified ? `<span class="pill ok">VERIFIED</span>` : `<span class="pill bad">flagged</span>`}</td></tr>`).join("");
+}
+window.addEventListener("resize", () => { if ($("#tab-bench").classList.contains("on")) drawBench(); });
+init();
+</script>
+</body>
+</html>

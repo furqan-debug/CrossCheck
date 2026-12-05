@@ -1,0 +1,58 @@
+name: CrossCheck
+description: Independent, execution-based verification of the Python functions changed in a pull request.
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  openrouter-api-key:
+    description: OpenRouter API key (store it as a repository secret)
+    required: true
+  verifier:
+    description: Verifier model(s), comma-separated for voting
+    default: openrouter/google/gemini-3.5-flash
+  base:
+    description: Git ref to diff against
+    default: origin/${{ github.base_ref }}
+  fail-on-findings:
+    description: Fail the check when a changed unit is not verified
+    default: "true"
+  comment:
+    description: Post the report as a pull request comment
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install CrossCheck
+      shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+    - name: Verify changed code
+      id: verify
+      shell: bash
+      env:
+        OPENROUTER_API_KEY: ${{ inputs.openrouter-api-key }}
+        CC_VERIFIER: ${{ inputs.verifier }}
+        CC_BASE: ${{ inputs.base }}
+        # PR text is passed through env, never interpolated into the script
+        CC_CONTEXT: ${{ github.event.pull_request.title }}
+      run: |
+        set +e
+        crosscheck diff --base "$CC_BASE" --verify "$CC_VERIFIER" --context "$CC_CONTEXT" \
+          --comment crosscheck-report.md --quiet
+        echo "exit=$?" >> "$GITHUB_OUTPUT"
+        cat crosscheck-report.md >> "$GITHUB_STEP_SUMMARY"
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: gh pr comment "$PR" --body-file crosscheck-report.md --edit-last || gh pr comment "$PR" --body-file crosscheck-report.md
+    - name: Fail on findings
+      if: inputs.fail-on-findings == 'true' && steps.verify.outputs.exit != '0'
+      shell: bash
+      run: |
+        echo "CrossCheck found changed code that does not match its docstring spec."
+        exit 1
